@@ -55,7 +55,6 @@ createServer(async (request, response) => {
   }
 
   if (request.method === 'GET' && url.pathname === '/api/bookings') {
-    const owner = url.searchParams.get('owner') || CURRENT_USER;
     const bookings = db
       .prepare(
         `SELECT
@@ -73,7 +72,7 @@ createServer(async (request, response) => {
          WHERE b.owner = ?
          ORDER BY b.date ASC, b.start_time ASC, b.id ASC`,
       )
-      .all(owner);
+      .all(CURRENT_USER);
     return send(response, 200, bookings);
   }
 
@@ -86,7 +85,7 @@ createServer(async (request, response) => {
     }
 
     const roomId = Number(payload.roomId);
-    const owner = String(payload.owner ?? CURRENT_USER).trim() || CURRENT_USER;
+    const owner = CURRENT_USER;
     const title = String(payload.title ?? '').trim();
     const date = String(payload.date ?? '').trim();
     const startTime = String(payload.startTime ?? '').trim();
